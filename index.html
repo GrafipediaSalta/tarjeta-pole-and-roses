@@ -224,6 +224,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .profe{background:#fff;padding:18px 14px;border:1px solid var(--ink);box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 6.5px var(--rosa);text-align:center}
 .profe h3{font:italic 500 26px/1.1 "Lora",serif;color:var(--fucsia)}
 .profe p{font:400 12px "Poppins",sans-serif;letter-spacing:.04em;color:var(--suave);margin-top:6px}
+.profe{cursor:pointer;font:inherit;width:100%;display:block;-webkit-tap-highlight-color:transparent}
+.profe .ver{display:inline-block;margin-top:10px;font:600 10.5px "Poppins",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--fucsia)}
+.profe .ver::after{content:" ▾"}
+.profe[aria-expanded="true"]{grid-column:1/-1}
+.profe[aria-expanded="true"] .ver::after{content:" ▴"}
+.profe .hs{display:none;list-style:none;margin:14px 0 2px;padding:0;text-align:left}
+.profe[aria-expanded="true"] .hs{display:block}
+.profe .hs li{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-top:1px dashed var(--rosa);font:400 13px "Poppins",sans-serif;color:var(--ink)}
+.profe .hs li b{font-weight:600}
+.profe .hs li span{color:var(--suave);text-align:right}
 </style>
 <section class="band" id="profes">
   <p class="kick">El equipo</p>
@@ -399,7 +409,16 @@ const dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'
 
 $('#listaPromos').innerHTML=promos.map(p=>`<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span></li>`).join('');
 $('#listaClases').innerHTML=clases.map(c=>`<article class="clase"><span class="borde"></span><img src="${c.f}" alt="${esc(c.n)}" loading="lazy" width="800" height="1000"><div class="txt"><span class="tag">${esc(c.tag)}</span><h3>${esc(c.n)}</h3><p>${esc(c.t)}</p><a class="btn" href="#" data-wa="${esc('¡Hola Ro! Quiero probar una clase de '+c.n+' 🌹')}">Quiero probar</a></div></article>`).join('');
-$('#listaProfes').innerHTML=profes.map(p=>`<div class="profe"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join('');
+const diasCortos=['','Lun','Mar','Mié','Jue','Vie'];
+const unirDias=ds=>ds.length<2?ds[0]:ds.slice(0,-1).join(', ')+' y '+ds[ds.length-1];
+function horasDe(nombre){
+ const g={};
+ horario.filter(x=>x.p===nombre).forEach(x=>{const k=x.c+'|'+x.h;(g[k]=g[k]||{c:x.c,h:x.h,d:[]}).d.push(x.d)});
+ return Object.values(g).sort((a,b)=>a.c.localeCompare(b.c)||a.h.localeCompare(b.h)||a.d[0]-b.d[0])
+  .map(x=>`<li><b>${esc(x.c)}</b><span>${unirDias(x.d.sort((a,b)=>a-b).map(d=>diasCortos[d]))} · ${x.h}</span></li>`).join('');
+}
+$('#listaProfes').innerHTML=profes.map(p=>`<button type="button" class="profe" aria-expanded="false"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p><span class="ver">Ver horarios</span><ul class="hs">${horasDe(p[0])}</ul></button>`).join('');
+document.querySelectorAll('#listaProfes .profe').forEach(b=>b.onclick=()=>{const abierto=b.getAttribute('aria-expanded')==='true';document.querySelectorAll('#listaProfes .profe').forEach(o=>o.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',String(!abierto));if(!abierto)b.scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('#grupales').innerHTML=grupales.map(g=>`<div class="fila"><span>${esc(g[0])}${g[1]?`<small>${esc(g[1])}</small>`:''}</span><span>${esc(g[2])}</span></div>`).join('');
 $('#personalizadas').innerHTML='<span class="h"></span><span class="h">1 persona</span><span class="h">2 pers. c/u</span>'+personalizadas.map(p=>`<span class="l">${esc(p[0])}</span><span class="n">${esc(p[1])}</span><span class="n">${esc(p[2])}</span>`).join('');
 $('#combinadas').innerHTML=combinadas.map(g=>`<div class="fila"><span>${esc(g[0])}<small>${esc(g[1])}</small></span><span>${esc(g[2])}</span></div>`).join('');
